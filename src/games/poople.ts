@@ -7,5 +7,7 @@ export const poople: Game = {
   emoji: "🟫",
   url: "https://poople.io",
   direction: "lower",
+  mega: false,
+  commonByPattern: true,
   parse: (text) => parseAttempts(text, /Poople\s+#(\d+)\s+(\d+|X)\s*\/\s*(\d+)/i),
 };

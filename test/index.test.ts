@@ -261,18 +261,33 @@ describe("aviso de matchi matchi", () => {
   });
 
   it("el matchi matchi común también nombra con @", async () => {
-    const poople = FIXTURES.find((f) => f.id === "poople")!.text;
+    const catfishing = FIXTURES.find((f) => f.id === "catfishing")!.text;
     const lu = { id: 4, is_bot: false, first_name: "Lu", username: "luluu" };
-    await post({ update_id: 1, message: message({ text: poople }) });
-    await post({ update_id: 2, message: message({ message_id: 2, from: lu, text: poople.replace("⬜🟫🟫🟫", "🟫🟫🟫⬜") }) });
-    expect(sentTexts()).toEqual(["👯 ¡Cindy y @luluu hicieron matchi matchi en 🟫 Poople!"]);
+    await post({ update_id: 1, message: message({ text: catfishing }) });
+    await post({ update_id: 2, message: message({ message_id: 2, from: lu, text: catfishing.replace("🐈🐟🐈🐈🐈", "🐈🐈🐟🐈🐈") }) });
+    expect(sentTexts()).toEqual(["👯 ¡Cindy y @luluu hicieron matchi matchi en 🐈 Catfishing!"]);
   });
 
   it("mismo puntaje con otra grilla es matchi matchi común", async () => {
+    const catfishing = FIXTURES.find((f) => f.id === "catfishing")!.text;
+    await post({ update_id: 1, message: message({ text: catfishing }) });
+    await post({ update_id: 2, message: message({ message_id: 2, from: rafa, text: catfishing.replace("🐈🐟🐈🐈🐈", "🐈🐈🐟🐈🐈") }) });
+    expect(sentTexts()).toEqual(["👯 ¡Cindy y Rafa hicieron matchi matchi en 🐈 Catfishing!"]);
+  });
+
+  it("en Poople la misma grilla es matchi matchi común, nunca MEGA", async () => {
+    const poople = FIXTURES.find((f) => f.id === "poople")!.text;
+    await post({ update_id: 1, message: message({ text: poople }) });
+    await post({ update_id: 2, message: message({ message_id: 2, from: rafa, text: poople }) });
+    expect(photos()).toEqual([]);
+    expect(sentTexts()).toEqual(["👯 ¡Cindy y Rafa hicieron matchi matchi en 🟫 Poople!"]);
+  });
+
+  it("en Poople el mismo puntaje con otra grilla no avisa", async () => {
     const poople = FIXTURES.find((f) => f.id === "poople")!.text;
     await post({ update_id: 1, message: message({ text: poople }) });
     await post({ update_id: 2, message: message({ message_id: 2, from: rafa, text: poople.replace("⬜🟫🟫🟫", "🟫🟫🟫⬜") }) });
-    expect(sentTexts()).toEqual(["👯 ¡Cindy y Rafa hicieron matchi matchi en 🟫 Poople!"]);
+    expect(sentTexts()).toEqual([]);
   });
 
   it("en Boludle el mismo puntaje con otra grilla no avisa", async () => {

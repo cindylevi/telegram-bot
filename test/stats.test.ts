@@ -298,12 +298,22 @@ describe("matchi matchi", () => {
 
   it("MEGA es mismo puntaje y misma grilla; común, mismo puntaje", () => {
     const rows = [
+      play(1, "Cindy", "catfishing", D, "6/10", A),
+      play(2, "Rafa", "catfishing", D, "6/10", A),
+      play(3, "Tomer", "catfishing", D, "6/10", B),
+      play(4, "Lu", "catfishing", D, "5/10", A),
+    ];
+    expect(twinGroups(rows, "catfishing", D)).toEqual({ mega: [["Cindy", "Rafa"]], common: [["Cindy", "Rafa", "Tomer"]] });
+  });
+
+  it("en Poople, como en la Trivia, el común exige la misma grilla y nunca es MEGA", () => {
+    const rows = [
       play(1, "Cindy", "poople", D, "6/5", A),
       play(2, "Rafa", "poople", D, "6/5", A),
       play(3, "Tomer", "poople", D, "6/5", B),
       play(4, "Lu", "poople", D, "5/5", A),
     ];
-    expect(twinGroups(rows, "poople", D)).toEqual({ mega: [["Cindy", "Rafa"]], common: [["Cindy", "Rafa", "Tomer"]] });
+    expect(twinGroups(rows, "poople", D)).toEqual({ mega: [], common: [["Cindy", "Rafa"]] });
   });
 
   it("en Boludle solo cuenta el MEGA: coincidir el puntaje es trivial", () => {

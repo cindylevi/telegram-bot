@@ -68,7 +68,7 @@ export interface Twin {
 
 // Quienes ya mandaron el mismo puntaje en el mismo puzzle y día; MEGA si además coincide el detalle.
 // Los del mismo ft (mismo mensaje) no cuentan, en los juegos sin común (Boludle) solo los MEGA
-// y en la Trivia solo los que tienen la misma grilla.
+// y en la Trivia y en Poople solo los que tienen la misma grilla.
 export async function findTwins(db: D1Database, result: NewResult): Promise<Twin[]> {
   if (result.pattern === null) return [];
   const { results } = await db

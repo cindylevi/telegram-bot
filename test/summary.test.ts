@@ -93,13 +93,13 @@ describe("buildSummary", () => {
   });
 
   it("muestra los MEGA y los matchi matchi de cada juego", () => {
-    const poople = (userId: number, userName: string, display: string, pattern: string) =>
-      result({ userId, userName, game: "poople", day: D, display, pattern });
+    const catfishing = (userId: number, userName: string, display: string, pattern: string) =>
+      result({ userId, userName, game: "catfishing", day: D, display, pattern });
     const rows = [
-      poople(1, "Cindy", "4/5", "🟩🟩🟥"),
-      poople(2, "Rafa", "4/5", "🟩🟩🟥"),
-      poople(3, "Lu", "4/5", "🟩🟥🟩"),
-      poople(4, "Juan", "5/5", "🟩🟥🟩"),
+      catfishing(1, "Cindy", "4/10", "🟩🟩🟥"),
+      catfishing(2, "Rafa", "4/10", "🟩🟩🟥"),
+      catfishing(3, "Lu", "4/10", "🟩🟥🟩"),
+      catfishing(4, "Juan", "5/10", "🟩🟥🟩"),
     ];
     const summary = buildSummary(rows, D)!;
     expect(summary).toContain("   💖 MEGA matchi matchi: Cindy y Rafa\n   👯 Matchi matchi: Cindy, Rafa y Lu");

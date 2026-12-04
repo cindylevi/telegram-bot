@@ -350,4 +350,51 @@ https://pedantango.compil.ar`,
 https://perceptle.com`,
     expected: { puzzle: "116", score: 47, display: "D · 47", pattern: "🔢 9 🎯 0 📐 70 🥁 56 ✂ 100" },
   },
+  {
+    id: "conexiones",
+    text: `Boludle.com/conexiones
+
+Día #993
+🟪🟪🟪🟦
+🟪🟪🟪🟪
+🟦🟦🟦🟦
+🟩🟩🟩🟩
+🟨🟨🟨🟨
+
+#ConexionesArgentinas14:41`,
+    expected: { puzzle: "993", score: 1, display: "1 error" },
+  },
+  {
+    id: "conexiones",
+    text: `Boludle.com/conexiones
+
+Día #994
+🟪🟦🟪🟦
+🟪🟪🟪🟪
+🟩🟦🟦🟦
+🟩🟨🟩🟩
+🟨🟨🟦🟨
+🟨🟩🟦🟨`,
+    expected: { puzzle: "994", score: 5, display: "X" },
+  },
+  {
+    id: "daily-set",
+    text: `The Daily Set 🎯 Dec 4
+
+🟩7s 🟨18s 🟨24s 🟨30s 🟩9s 🟥187s → ⏱️ 4:33
+
+https://setpuzzle.com/share/2026-12-04/4-33/regular`,
+    expected: { puzzle: "2026-12-04", score: 273, display: "4:33", pattern: "🟩🟨🟨🟨🟩🟥" },
+  },
+  {
+    id: "huedle",
+    text: `🎨 Huedle #338
+📅 4 Dec 2026
+⭐ 894 / 1000
+⏱️ 0:24
+🔀 11 moves
+
+https://www.huedle.uk?ref=share`,
+    expected: { puzzle: "338", score: 894, display: "894 · 0:24 · 11 mov.", tiebreak: 24, pattern: "" },
+  },
 ];

@@ -351,6 +351,13 @@ https://perceptle.com`,
     expected: { puzzle: "116", score: 47, display: "D · 47", pattern: "🔢 9 🎯 0 📐 70 🥁 56 ✂ 100" },
   },
   {
+    id: "perceptle",
+    text: `Perceptle #140 🃏 - A (88)
+🔢 90 🎯 81 📐 100 🥁 77 ✂️ 90
+https://perceptle.com416:28`,
+    expected: { puzzle: "140", score: 88, display: "A · 88", pattern: "🔢 90 🎯 81 📐 100 🥁 77 ✂ 90" },
+  },
+  {
     id: "conexiones",
     text: `Boludle.com/conexiones
 

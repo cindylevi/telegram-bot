@@ -1,4 +1,5 @@
 import { commonByPattern, hasCommon, hasMega } from "./games";
+import type { PuzzleOnDay } from "./puzzleDay";
 
 export interface StoredResult {
   userId: number;
@@ -135,4 +136,13 @@ function fromRow(row: Row): StoredResult {
     pattern: row.pattern,
     messageId: row.message_id,
   };
+}
+
+// Puzzle y día de los resultados del juego desde esa fecha: de acá sale qué número es el de cada día.
+export async function recentPuzzles(db: D1Database, chatId: number, game: string, since: number): Promise<PuzzleOnDay[]> {
+  const { results } = await db
+    .prepare("SELECT puzzle, day FROM results WHERE chat_id = ? AND game = ? AND created_at >= ?")
+    .bind(chatId, game, since)
+    .all<PuzzleOnDay>();
+  return results;
 }

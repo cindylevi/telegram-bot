@@ -120,6 +120,21 @@ describe("webhook", () => {
     ]);
   });
 
+  it("en Chainle el número de ayer mandado después de las 00 cuenta para ayer", async () => {
+    const chainle = (n: number) => `Chainle #${n}\n3,595/5,000`;
+    const rafa = { id: 2, is_bot: false, first_name: "Rafa" };
+    const at = (day: number, hourUtc: number) => Date.UTC(2026, 11, day, hourUtc, 0) / 1000;
+    await post({ update_id: 1, message: message({ text: chainle(108), date: at(5, 15) }) }); // 05/12 12:00 ART
+    await post({ update_id: 2, message: message({ message_id: 2, from: rafa, text: chainle(108), date: at(6, 3) }) }); // 06/12 00:00 ART
+    await post({ update_id: 3, message: message({ message_id: 3, from: rafa, text: chainle(109), date: at(6, 14) }) }); // 06/12 11:00 ART
+    const rows = await env.DB.prepare("SELECT user_name, puzzle, day FROM results ORDER BY id").all();
+    expect(rows.results).toEqual([
+      { user_name: "Cindy", puzzle: "108", day: "2026-12-05" },
+      { user_name: "Rafa", puzzle: "108", day: "2026-12-05" },
+      { user_name: "Rafa", puzzle: "109", day: "2026-12-06" },
+    ]);
+  });
+
   it("usa el apodo de quienes tienen uno en vez del nombre de Telegram", async () => {
     await post({ update_id: 1, message: message({ from: { id: 5190757894, is_bot: false, first_name: "J" } }) });
     expect((await storedRows())[0]).toMatchObject({ user_name: "Juanma B." });

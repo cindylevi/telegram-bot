@@ -8,7 +8,8 @@ import { commandName, GAMES, gameByCommand, listGames, parseResults } from "./ga
 import type { Game } from "./games/types";
 import { choosePhoto, forgetPhoto, requestPhoto, takePhotoRequest } from "./photoStore";
 import { buildProfile, findPlayers, playerById, type Player } from "./profile";
-import { findTwins, lastMessageResults, loadResults, saveResult, type NewResult, type StoredResult } from "./store";
+import { puzzleDay } from "./puzzleDay";
+import { findTwins, lastMessageResults, loadResults, recentPuzzles, saveResult, type NewResult, type StoredResult } from "./store";
 import { buildSummary, joinNames } from "./summary";
 import { isChatMember, sendMessage, type TelegramMessage, type TelegramUpdate, type TelegramUser } from "./telegram";
 
@@ -166,6 +167,9 @@ async function handleUpdate(update: TelegramUpdate, env: Env, defer: Defer): Pro
 
 type Matches = ReturnType<typeof parseResults>;
 
+// Cuánto para atrás se mira para saber qué número de puzzle corresponde a cada día.
+const RECENT_PUZZLES_SECONDS = 14 * 86_400;
+
 // Guarda los resultados del mensaje, también para quienes nombra cada ft, y devuelve lo que hay que contestar.
 async function saveResults(
   env: Env,
@@ -183,16 +187,19 @@ async function saveResults(
   const notes: string[] = [];
 
   for (const match of matches) {
+    const sentDay = gameDay(match.game, message.date);
+    const puzzle = match.result.puzzle ?? dayInArgentina(message.date);
+    const recent = await recentPuzzles(env.DB, message.chat.id, match.game.id, message.date - RECENT_PUZZLES_SECONDS);
     const result: NewResult = {
       chatId: message.chat.id,
       messageId: message.message_id,
       userId: from.id,
       userName: displayName(from),
       game: match.game.id,
-      puzzle: match.result.puzzle ?? dayInArgentina(message.date),
+      puzzle,
       score: match.result.score,
       display: match.result.display,
-      day: gameDay(match.game, message.date),
+      day: puzzleDay(puzzle, sentDay, recent),
       createdAt: message.date,
       tiebreak: match.result.tiebreak ?? null,
       pattern: match.result.pattern ?? "",

@@ -1,4 +1,4 @@
-import { dayInArgentina, gameDay } from "./date";
+import { dayInArgentina, gameDay, shortDay } from "./date";
 import type { Env } from "./env";
 import { announceMega, type MegaPerson } from "./announce";
 import { buildDetail } from "./detail";
@@ -187,9 +187,13 @@ async function saveResults(
   const notes: string[] = [];
 
   for (const match of matches) {
-    const sentDay = gameDay(match.game, message.date);
     const puzzle = match.result.puzzle ?? dayInArgentina(message.date);
     const recent = await recentPuzzles(env.DB, message.chat.id, match.game.id, message.date - RECENT_PUZZLES_SECONDS);
+    const placed = puzzleDay(match.game, puzzle, message.date, recent);
+    if ("rejected" in placed) {
+      notes.push(otherDayNote(match.game, puzzle, placed.rejected, gameDay(match.game, message.date)));
+      continue;
+    }
     const result: NewResult = {
       chatId: message.chat.id,
       messageId: message.message_id,
@@ -199,7 +203,7 @@ async function saveResults(
       puzzle,
       score: match.result.score,
       display: match.result.display,
-      day: puzzleDay(puzzle, sentDay, recent),
+      day: placed.day,
       createdAt: message.date,
       tiebreak: match.result.tiebreak ?? null,
       pattern: match.result.pattern ?? "",
@@ -288,6 +292,11 @@ async function shareResult(env: Env, result: NewResult, partners: Player[]): Pro
     if (await saveResult(env.DB, { ...result, userId: partner.userId, userName: partner.name })) shared.push(partner);
   }
   return shared;
+}
+
+function otherDayNote(game: Game, puzzle: string, day: string, today: string): string {
+  const when = day < today ? "ya no cuenta" : "todavía no cuenta";
+  return `⏰ El ${game.emoji} ${game.name} #${puzzle} es el del ${shortDay(day)}: ${when}.`;
 }
 
 function sharedNote(names: string[], game: Game): string {

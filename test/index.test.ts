@@ -135,6 +135,15 @@ describe("webhook", () => {
     ]);
   });
 
+  it("el número de ayer mandado después de las 3 no se anota y avisa", async () => {
+    const chainle = (n: number) => `Chainle #${n}\n3,595/5,000`;
+    const rafa = { id: 2, is_bot: false, first_name: "Rafa" };
+    await post({ update_id: 1, message: message({ text: chainle(108), date: Date.UTC(2026, 11, 5, 15) / 1000 }) });
+    await post({ update_id: 2, message: message({ message_id: 2, from: rafa, text: chainle(108), date: Date.UTC(2026, 11, 6, 13) / 1000 }) });
+    expect(await storedRows()).toHaveLength(1);
+    expect(sentTexts()).toContain("⏰ El 🔗 Chainle #108 es el del 05/12: ya no cuenta.");
+  });
+
   it("usa el apodo de quienes tienen uno en vez del nombre de Telegram", async () => {
     await post({ update_id: 1, message: message({ from: { id: 5190757894, is_bot: false, first_name: "J" } }) });
     expect((await storedRows())[0]).toMatchObject({ user_name: "Juanma B." });

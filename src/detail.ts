@@ -49,7 +49,14 @@ export function buildDetail(rows: StoredResult[], game: Game, day: string): stri
   if (streaks.length > 0) {
     lines.push("", "📈 Rachas actuales");
     for (const streak of streaks) {
-      lines.push(`   ${streak.name} — ${streak.days} días${streak.pendingToday ? " (le falta jugar hoy)" : ""}`);
+      const notes: string[] = [];
+      if (streak.recovering) {
+        const { base, remaining } = streak.recovering;
+        notes.push(`recuperando ${base}, ${remaining === 1 ? "falta 1" : `faltan ${remaining}`}`);
+      }
+      if (streak.pendingToday) notes.push("le falta jugar hoy");
+      const days = streak.days === 1 ? "1 día" : `${streak.days} días`;
+      lines.push(`   ${streak.name} — ${days}${notes.length > 0 ? ` (${notes.join(", ")})` : ""}`);
     }
   }
 

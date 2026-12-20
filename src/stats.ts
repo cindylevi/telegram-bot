@@ -1,4 +1,4 @@
-import { commonByPattern, hasCommon, hasMega, inStreakPause, previousStreakDay } from "./games";
+import { commonByPattern, hasCommon, hasMega, inStreakPause, nextStreakDay, previousStreakDay } from "./games";
 import type { Direction } from "./games/types";
 import type { StoredResult } from "./store";
 
@@ -81,24 +81,13 @@ export function average(rows: StoredResult[]): number | null {
 }
 
 export function longestCurrentStreak(valid: StoredResult[], game: string, day: string): Streak | null {
-  const gameRows = valid.filter((row) => row.game === game);
-  const played = new Set(gameRows.filter((row) => !inStreakPause(game, row.day)).map((row) => `${row.userId}|${row.day}`));
-
   let best: Streak | null = null;
-  const seen = new Set<number>();
-  for (const row of gameRows) {
-    if (row.day !== day || seen.has(row.userId)) continue;
-    seen.add(row.userId);
-
-    let days = 0;
-    for (let current = day; played.has(`${row.userId}|${current}`); current = previousStreakDay(game, current)) {
-      days += 1;
-    }
-
-    if (!best || days > best.days) best = { names: [row.userName], days };
-    else if (days === best.days) best.names.push(row.userName);
+  for (const player of playersOf(valid, game).values()) {
+    if (!player.days.has(day)) continue;
+    const days = streakState(player.days, game, day).current;
+    if (!best || days > best.days) best = { names: [player.name], days };
+    else if (days === best.days) best.names.push(player.name);
   }
-
   return best && best.days >= 2 ? best : null;
 }
 
@@ -146,6 +135,24 @@ export interface CurrentStreak {
   name: string;
   days: number;
   pendingToday: boolean; // jugó hasta ayer y todavía no hoy
+  recovering?: Recovering;
+}
+
+// Racha recuperable: con MIN_STREAK_TO_RECOVER días reales seguidos, perderse un día y jugar los
+// RECOVERY_DAYS siguientes retoma la racha (el día perdido no suma).
+export const MIN_STREAK_TO_RECOVER = 30;
+export const RECOVERY_DAYS = 7;
+
+export interface Recovering {
+  base: number; // la racha que se retoma
+  remaining: number; // días que faltan jugar para retomarla
+}
+
+export interface StreakState {
+  current: number; // la racha que vale en `day` (si todavía no jugó, la de ayer)
+  playedToday: boolean;
+  recovering: Recovering | null;
+  longest: { days: number; from: string; to: string }; // la más larga hasta `day`, la primera si hay empate
 }
 
 // Nombre más reciente y días jugados de cada persona en un juego.
@@ -181,29 +188,61 @@ export function bestEver(valid: StoredResult[], game: string, direction: Directi
   };
 }
 
-// La tanda de días seguidos más larga (la primera, si hay varias iguales); los días en pausa del juego no cuentan.
-export function longestRun(days: Iterable<string>, game: string): { days: number; from: string; to: string } {
-  let run = { days: 0, from: "", to: "" };
-  let longest = run;
-  for (const day of [...days].filter((d) => !inStreakPause(game, d)).sort()) {
-    run = run.days > 0 && previousStreakDay(game, day) === run.to ? { ...run, days: run.days + 1, to: day } : { days: 1, from: day, to: day };
-    if (run.days > longest.days) longest = run;
-  }
-  return longest;
-}
+// Recorre los días de racha de una persona en un juego (salteando las pausas) hasta `day`. Si en `day`
+// todavía no jugó, la racha de ayer sigue viva: el recorrido llega hasta ayer.
+export function streakState(days: Iterable<string>, game: string, day: string): StreakState {
+  const played = new Set([...days].filter((d) => d <= day && !inStreakPause(game, d)));
+  const playedToday = played.has(day);
+  const longest = { days: 0, from: "", to: "" };
+  if (played.size === 0) return { current: 0, playedToday, recovering: null, longest };
 
-// Días seguidos jugados terminando en `day` (0 si ese día no jugó), salteando los días en pausa del juego.
-export function streakEndingAt(days: Set<string>, day: string, game: string): number {
-  let count = 0;
-  for (let current = day; days.has(current) && !inStreakPause(game, current); current = previousStreakDay(game, current)) count += 1;
-  return count;
+  const end = playedToday ? day : previousStreakDay(game, day);
+  let run = 0;
+  let from = "";
+  let real = 0; // días seguidos jugados desde el último día perdido
+  let recovery: { base: number; baseFrom: string; done: number } | null = null;
+
+  for (let current = [...played].sort()[0]; current <= end; current = nextStreakDay(game, current)) {
+    if (!played.has(current)) {
+      // Con `real` en 30 o más el día anterior se jugó y no hay otra recuperación en curso.
+      recovery = real >= MIN_STREAK_TO_RECOVER ? { base: run, baseFrom: from, done: 0 } : null;
+      run = 0;
+      real = 0;
+      continue;
+    }
+
+    real += 1;
+    if (recovery) {
+      recovery.done += 1;
+      if (recovery.done === 1) from = current;
+      if (recovery.done === RECOVERY_DAYS) {
+        run = recovery.base + recovery.done;
+        from = recovery.baseFrom;
+        recovery = null;
+      } else {
+        run = recovery.done;
+      }
+    } else {
+      if (run === 0) from = current;
+      run += 1;
+    }
+    if (run > longest.days) Object.assign(longest, { days: run, from, to: current });
+  }
+
+  return {
+    current: run,
+    playedToday,
+    recovering: recovery ? { base: recovery.base, remaining: RECOVERY_DAYS - recovery.done } : null,
+    longest,
+  };
 }
 
 export function longestStreakEver(valid: StoredResult[], game: string): HistoricStreak | null {
   let best: { names: string[]; days: number; from: string; to: string } | null = null;
 
   for (const player of playersOf(valid, game).values()) {
-    const longest = longestRun(player.days, game);
+    const lastDay = [...player.days].sort().at(-1)!;
+    const { longest } = streakState(player.days, game, lastDay);
 
     if (!best || longest.days > best.days) best = { names: [player.name], ...longest };
     else if (longest.days === best.days) best.names.push(player.name);
@@ -215,14 +254,14 @@ export function longestStreakEver(valid: StoredResult[], game: string): Historic
 }
 
 export function currentStreaks(valid: StoredResult[], game: string, day: string): CurrentStreak[] {
-  const yesterday = previousStreakDay(game, day);
   const streaks: CurrentStreak[] = [];
 
   for (const player of playersOf(valid, game).values()) {
-    const start = player.days.has(day) ? day : player.days.has(yesterday) ? yesterday : null;
-    if (!start) continue;
-    const days = streakEndingAt(player.days, start, game);
-    if (days >= 2) streaks.push({ name: player.name, days, pendingToday: start !== day });
+    const { current, playedToday, recovering } = streakState(player.days, game, day);
+    if (current < 2 && !recovering) continue;
+    const streak: CurrentStreak = { name: player.name, days: current, pendingToday: !playedToday };
+    if (recovering) streak.recovering = recovering;
+    streaks.push(streak);
   }
 
   return streaks.sort((a, b) => b.days - a.days || Number(a.pendingToday) - Number(b.pendingToday));

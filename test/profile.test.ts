@@ -88,6 +88,13 @@ describe("buildProfile", () => {
     expect(buildProfile(history, cindy, D, true)).toContain("🧉 Boludle — 4 partidas · 🥇 4 · mejor 4/6 · racha 1 (récord 3)");
   });
 
+  it("muestra la recuperación de la racha", () => {
+    const days = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, i) => new Date(Date.UTC(2026, 0, from + i)).toISOString().slice(0, 10));
+    const history = [...days(1, 30), ...days(32, 34)].map((day) => play(1, "Cindy", "boludle", day, 4, "4/6"));
+    expect(buildProfile(history, cindy, "2026-02-03", true)).toContain("racha 3, recuperando 30 en 4 días (récord 30)");
+  });
+
   it("sin partidas muestra igual lo que falta hoy", () => {
     const text = buildProfile([], cindy, D, true);
     expect(text).toContain("👤 Cindy — detalle\n\nTodavía no tenés partidas.");

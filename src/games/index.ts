@@ -21,7 +21,7 @@ import { poople } from "./poople";
 import { sizeItUp } from "./sizeItUp";
 import { smush } from "./smush";
 import { trivia } from "./trivia";
-import { previousDay } from "../date";
+import { nextDay, previousDay } from "../date";
 import type { Game, ParsedResult } from "./types";
 
 export const GAMES: Game[] = [
@@ -69,6 +69,13 @@ export function previousStreakDay(gameId: string, day: string): string {
   let previous = previousDay(day);
   while (inStreakPause(gameId, previous)) previous = previousDay(previous);
   return previous;
+}
+
+// El día siguiente que cuenta para la racha: se saltean los días en pausa del juego.
+export function nextStreakDay(gameId: string, day: string): string {
+  let next = nextDay(day);
+  while (inStreakPause(gameId, next)) next = nextDay(next);
+  return next;
 }
 
 export function listGames(): string {

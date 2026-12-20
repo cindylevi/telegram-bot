@@ -1,7 +1,7 @@
 import { gameDay, shortDay } from "./date";
-import { GAMES, previousStreakDay } from "./games";
+import { GAMES } from "./games";
 import type { Game } from "./games/types";
-import { goldCounts, historicTwin, longestRun, podium, streakEndingAt, twinsToday, validResults } from "./stats";
+import { goldCounts, historicTwin, podium, streakState, twinsToday, validResults } from "./stats";
 import type { StoredResult } from "./store";
 import { joinNames } from "./summary";
 
@@ -72,14 +72,12 @@ export function buildProfile(rows: StoredResult[], player: Player, day: string, 
       const [best] = podium(gameRows, game.direction, 1);
       if (best) parts.push(`mejor ${best.display}`);
       // La racha sigue viva si jugó ayer y todavía no hoy, igual que en el detalle del juego.
-      const played = new Set(gameRows.map((row) => row.day));
-      const record = longestRun(played, game.id).days;
+      const played = gameRows.map((row) => row.day);
+      const record = streakState(played, game.id, played.reduce((a, b) => (a > b ? a : b))).longest.days;
       if (record >= 2) {
-        const current = Math.max(
-          streakEndingAt(played, day, game.id),
-          streakEndingAt(played, previousStreakDay(game.id, day), game.id),
-        );
-        parts.push(`racha ${current} (récord ${record})`);
+        const { current, recovering } = streakState(played, game.id, day);
+        const recovery = recovering ? `, recuperando ${recovering.base} en ${plural(recovering.remaining, "día", "días")}` : "";
+        parts.push(`racha ${current}${recovery} (récord ${record})`);
       }
       lines.push(parts.join(" · "));
     }

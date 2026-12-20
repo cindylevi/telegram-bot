@@ -10,6 +10,7 @@ import {
   historicalRanking,
   longestCurrentStreak,
   podium,
+  streakState,
   twinGroups,
   twinsToday,
   validResults,
@@ -436,5 +437,102 @@ describe("rachas con días en pausa", () => {
   it("en los otros juegos esos días siguen cortando la racha", () => {
     const boludle = rows.map((row) => ({ ...row, game: "boludle" }));
     expect(longestCurrentStreak(boludle, "boludle", "2026-11-11")).toBeNull();
+  });
+});
+
+// Con 30 días o más de racha, perderse un día y jugar los 7 siguientes retoma la racha (el día perdido no suma).
+describe("racha recuperable", () => {
+  const addDays = (day: string, n: number) => {
+    const date = new Date(`${day}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + n);
+    return date.toISOString().slice(0, 10);
+  };
+  // Tandas de días jugados separadas por días perdidos: [30, -1, 7] = 30 jugados, 1 perdido, 7 jugados.
+  const history = (start: string, parts: number[]) => {
+    const days: string[] = [];
+    let day = start;
+    for (const part of parts) {
+      for (let i = 0; i < Math.abs(part); i += 1) {
+        if (part > 0) days.push(day);
+        day = addDays(day, 1);
+      }
+    }
+    return days;
+  };
+  const last = (days: string[]) => days[days.length - 1];
+  const S = "2026-01-01";
+
+  it("30, un día perdido y 7 dan 37", () => {
+    const days = history(S, [30, -1, 7]);
+    expect(streakState(days, "boludle", last(days))).toEqual({
+      current: 37,
+      playedToday: true,
+      recovering: null,
+      longest: { days: 37, from: S, to: "2026-02-07" },
+    });
+  });
+
+  it("durante la recuperación cuenta lo jugado desde el hueco", () => {
+    const days = history(S, [30, -1, 3]);
+    const state = streakState(days, "boludle", last(days));
+    expect(state.current).toBe(3);
+    expect(state.recovering).toEqual({ base: 30, remaining: 4 });
+  });
+
+  it("con 29 días no hay perdón", () => {
+    const days = history(S, [29, -1, 7]);
+    expect(streakState(days, "boludle", last(days))).toMatchObject({ current: 7, recovering: null });
+  });
+
+  it("dos días seguidos sin jugar cortan la racha", () => {
+    const days = history(S, [30, -2, 7]);
+    expect(streakState(days, "boludle", last(days))).toMatchObject({ current: 7, recovering: null });
+  });
+
+  it("perder otro día durante la recuperación la corta", () => {
+    const days = history(S, [30, -1, 3, -1, 7]);
+    const state = streakState(days, "boludle", last(days));
+    expect(state).toMatchObject({ current: 7, recovering: null });
+    expect(state.longest.days).toBe(30);
+  });
+
+  it("no hay perdones encadenados: hacen falta 30 días reales desde el último hueco", () => {
+    const cut = history(S, [30, -1, 7, -1, 1]);
+    expect(streakState(cut, "boludle", last(cut))).toMatchObject({ current: 1, recovering: null });
+
+    const again = history(S, [30, -1, 7, 23, -1, 7]);
+    expect(streakState(again, "boludle", last(again))).toMatchObject({ current: 67, recovering: null });
+  });
+
+  it("el día después del hueco la racha sigue viva hasta que termine el día", () => {
+    const days = history(S, [30]);
+    expect(streakState(days, "boludle", "2026-02-01")).toMatchObject({
+      current: 0,
+      playedToday: false,
+      recovering: { base: 30, remaining: 7 },
+    });
+    expect(streakState(days, "boludle", "2026-02-02")).toMatchObject({ current: 0, recovering: null });
+  });
+
+  it("los días en pausa no cuentan como hueco", () => {
+    // Size It Up está en pausa del 3 al 10 de noviembre.
+    const days = [...history("2026-10-04", [30]), "2026-11-11"];
+    expect(streakState(days, "size-it-up", "2026-11-11")).toMatchObject({ current: 31, recovering: null });
+  });
+
+  it("currentStreaks muestra a quien está recuperando, aunque lleve menos de 2 días", () => {
+    const rows = [
+      ...history(S, [30, -1, 1]).map((day) => result({ userId: 1, userName: "Ju", game: "boludle", day })),
+      ...history(S, [30]).map((day) => result({ userId: 2, userName: "Ana", game: "boludle", day })),
+    ];
+    expect(currentStreaks(rows, "boludle", "2026-02-01")).toEqual([
+      { name: "Ju", days: 1, pendingToday: false, recovering: { base: 30, remaining: 6 } },
+      { name: "Ana", days: 0, pendingToday: true, recovering: { base: 30, remaining: 7 } },
+    ]);
+  });
+
+  it("la racha histórica cuenta la recuperada", () => {
+    const rows = history(S, [30, -1, 7]).map((day) => result({ userId: 1, userName: "Ju", game: "boludle", day }));
+    expect(longestStreakEver(rows, "boludle")).toEqual({ names: ["Ju"], days: 37, from: S, to: "2026-02-07" });
   });
 });

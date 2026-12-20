@@ -27,6 +27,12 @@ export function previousDay(day: string): string {
   return date.toISOString().slice(0, 10);
 }
 
+export function nextDay(day: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
 export function shortDay(day: string): string {
   const [, month, dayOfMonth] = day.split("-");
   return `${dayOfMonth}/${month}`;

@@ -72,4 +72,18 @@ describe("buildDetail", () => {
   it("un juego que nunca se jugó", () => {
     expect(buildDetail([], boludle, D)).toBe("🧉 Boludle — detalle del 24/09\n\nHoy todavía no jugó nadie.");
   });
+
+  it("muestra las rachas que se están recuperando", () => {
+    const days = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, i) => new Date(Date.UTC(2026, 0, from + i)).toISOString().slice(0, 10));
+    const rows = [
+      ...[...days(1, 30), ...days(32, 34)].map((day) => play(1, "Ju", day, 4)),
+      ...days(1, 32).map((day) => play(2, "Ana", day, 4)),
+    ];
+    const text = buildDetail(rows, boludle, "2026-02-03");
+    expect(text).toContain("   Ju — 3 días (recuperando 30, faltan 4)");
+
+    const pending = buildDetail(rows.filter((row) => row.userId === 2), boludle, "2026-02-03");
+    expect(pending).toContain("   Ana — 0 días (recuperando 32, faltan 7, le falta jugar hoy)");
+  });
 });

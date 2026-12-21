@@ -536,3 +536,10 @@ describe("racha recuperable", () => {
     expect(longestStreakEver(rows, "boludle")).toEqual({ names: ["Ju"], days: 37, from: S, to: "2026-02-07" });
   });
 });
+
+describe("pausa de Magnitudle por el cambio de numeración", () => {
+  it("del 15 al 20 de diciembre de 2026 no corta la racha", () => {
+    const rows = ["2026-12-13", "2026-12-14", "2026-12-21"].map((day) => result({ userId: 1, userName: "Ju", game: "magnitudle", day }));
+    expect(streakState(rows.map((row) => row.day), "magnitudle", "2026-12-21").current).toBe(3);
+  });
+});

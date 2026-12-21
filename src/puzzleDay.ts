@@ -40,12 +40,23 @@ export function expectedDay(puzzle: string, recent: PuzzleOnDay[]): string | nul
   return dayString(Number(puzzle) + offset);
 }
 
+// El día de un número a partir del número fijado del juego. null si el juego no tiene o el puzzle no es un número.
+function anchoredDay(game: Pick<Game, "puzzleAnchor">, puzzle: string): string | null {
+  if (!game.puzzleAnchor || !NUMBERED.test(puzzle)) return null;
+  return dayString(dayNumber(game.puzzleAnchor.day) + Number(puzzle) - game.puzzleAnchor.puzzle);
+}
+
 export type PuzzleDay = { day: string } | { rejected: string };
 
 // Día al que se anota el resultado, o rejected (con el día que le tocaba) si es de otro día y llegó fuera del margen.
-export function puzzleDay(game: Pick<Game, "dayStartsAt">, puzzle: string, sentAt: number, recent: PuzzleOnDay[]): PuzzleDay {
+export function puzzleDay(
+  game: Pick<Game, "dayStartsAt" | "puzzleAnchor">,
+  puzzle: string,
+  sentAt: number,
+  recent: PuzzleOnDay[],
+): PuzzleDay {
   const sentDay = gameDay(game, sentAt);
-  const expected = expectedDay(puzzle, recent);
+  const expected = anchoredDay(game, puzzle) ?? expectedDay(puzzle, recent);
   if (!expected || expected === sentDay) return { day: sentDay };
   if (expected === gameDay(game, sentAt - MARGIN_SECONDS)) return { day: expected };
   if (expected === gameDay(game, sentAt + MARGIN_SECONDS)) return { day: expected };

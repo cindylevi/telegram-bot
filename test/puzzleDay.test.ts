@@ -60,4 +60,17 @@ describe("puzzleDay", () => {
     expect(puzzleDay(pedantle, "1660", at(5, 17), recent)).toEqual({ day: "2026-12-05" });
     expect(puzzleDay(pedantle, "1660", at(5, 20), recent)).toEqual({ rejected: "2026-12-05" });
   });
+
+  it("con número fijado por fecha no mira el historial", () => {
+    // Magnitudle: desde el 14/12/2026 el número coincide con la fecha (#299 = 20/12), pero el historial dice
+    // que el #299 es del 21/12.
+    const magnitudle = { puzzleAnchor: { puzzle: 299, day: "2026-12-20" } };
+    const stale = [
+      { puzzle: "291", day: "2026-12-13" },
+      { puzzle: "292", day: "2026-12-14" },
+    ];
+    expect(puzzleDay(magnitudle, "300", at(21, 10), stale)).toEqual({ day: "2026-12-21" });
+    expect(puzzleDay(magnitudle, "299", at(21, 2), stale)).toEqual({ day: "2026-12-20" });
+    expect(puzzleDay(magnitudle, "298", at(21, 10), stale)).toEqual({ rejected: "2026-12-19" });
+  });
 });

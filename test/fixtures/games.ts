@@ -423,4 +423,34 @@ https://setpuzzle.com/share/2026-12-04/4-33/regular`,
 https://www.huedle.uk?ref=share`,
     expected: { puzzle: "338", score: 894, display: "894 · 0:24 · 11 mov.", tiebreak: 24, pattern: "" },
   },
+  {
+    id: "guess-the-game",
+    text: `#GuessTheGame #1574
+
+🎮 🟥 🟨 🟥 🟨 🟩 ⬜
+
+#RookieGuesser
+https://GuessThe.Game/p/157422:49`,
+    expected: { puzzle: "1574", score: 5, display: "5/6", pattern: "🟥🟨🟥🟨🟩⬜" },
+  },
+  {
+    id: "guess-the-game",
+    text: `#GuessTheGame #1574
+
+🎮 🟥 🟩 ⬜️ ⬜️ ⬜️ ⬜️
+
+#RookieGuesser
+https://GuessThe.Game/p/1574`,
+    expected: { puzzle: "1574", score: 2, display: "2/6", pattern: "🟥🟩⬜⬜⬜⬜" },
+  },
+  {
+    id: "guess-the-game",
+    text: `#GuessTheGame #1574
+
+🎮 🟥 🟥 🟨 🟥 🟥 🟥
+
+#RookieGuesser
+https://GuessThe.Game/p/1574`,
+    expected: { puzzle: "1574", score: null, display: "X/6", pattern: "🟥🟥🟨🟥🟥🟥" },
+  },
 ];

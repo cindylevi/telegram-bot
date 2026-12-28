@@ -8,6 +8,7 @@ import { farflung } from "./farflung";
 import { fourByThree } from "./fourByThree";
 import { fermi } from "./fermi";
 import { foxiMax } from "./foxiMax";
+import { guessTheGame } from "./guessTheGame";
 import { huedle } from "./huedle";
 import { krillion } from "./krillion";
 import { magnitudleDaily } from "./magnitudleDaily";
@@ -29,7 +30,7 @@ export const GAMES: Game[] = [
   fourByThree, magnitudleDaily, sizeItUp, krillion, foxiMax, trivia,
   poople, metazooa, boludle, pedantle, catfishing, minuteCryptic, maptap, chainle,
   cluesBySam, originle, pedantango, smush, fermi, perceptle,
-  conexiones, dailySet, huedle, farflung,
+  conexiones, dailySet, huedle, farflung, guessTheGame,
 ];
 
 export interface Match {

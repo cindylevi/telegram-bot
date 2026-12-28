@@ -48,6 +48,7 @@ describe("parseResults", () => {
     expect(single("hoy saqué 4/6 en el boludle")).toBeNull();
     expect(single("pasen el link de catfishing.net")).toBeNull();
     expect(single("che, size it up hoy: Overall Score 3 jaja")).toBeNull();
+    expect(single("Farflung · Learn Countries\nThe world · Perfect · 10:02\nhttps://farflung.game/s/hgkcnc?c=7mqjq4h")).toBeNull();
   });
 });
 

@@ -358,6 +358,25 @@ https://perceptle.com416:28`,
     expected: { puzzle: "140", score: 88, display: "A · 88", pattern: "🔢 90 🎯 81 📐 100 🥁 77 ✂ 90" },
   },
   {
+    id: "farflung",
+    text: `Farflung #80 · 250/500 km
+Rare · Rare · Common · Rare · Miss
+https://farflung.game/s/vdgfwr?c=d23js46`,
+    expected: { puzzle: "80", score: 250, display: "250 km", pattern: "Rare · Rare · Common · Rare · Miss" },
+  },
+  {
+    id: "farflung",
+    text: `Farflung #85 · 473/500 km★★★
+Elusive · Elusive · Uncommon · Rare · Uncommon
+https://farflung.game/s/dngw9v?c=6vjv9px`,
+    expected: {
+      puzzle: "85",
+      score: 473,
+      display: "473 km ★★★",
+      pattern: "Elusive · Elusive · Uncommon · Rare · Uncommon",
+    },
+  },
+  {
     id: "conexiones",
     text: `Boludle.com/conexiones
 

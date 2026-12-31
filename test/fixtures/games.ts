@@ -131,6 +131,35 @@ https://magnitudle.com/size-it-up`,
     },
   },
   {
+    id: "magnitudle",
+    text: `Daily Question #310
+
+Score: 100/100
+
+🟥🟥🟥🟥🟥 100
+
+https://magnitudle.com/daily`,
+    expected: { puzzle: "310", score: 100, display: "100/100" },
+  },
+  {
+    id: "size-it-up",
+    text: `Size It Up #144
+
+Score: 213/500
+
+🟥🟥🟥⬜⬜ 53
+🟥🟥🟥🟥⬜ 80
+🟥🟥🟥⬜⬜ 63
+🟥⬜⬜⬜⬜ 10
+⬜⬜⬜⬜⬜ 7`,
+    expected: {
+      puzzle: "144",
+      score: 213,
+      display: "213",
+      pattern: "🟥🟥🟥⬜⬜ 53\n🟥🟥🟥🟥⬜ 80\n🟥🟥🟥⬜⬜ 63\n🟥⬜⬜⬜⬜ 10\n⬜⬜⬜⬜⬜ 7",
+    },
+  },
+  {
     id: "krillion",
     text: `Krillion #70 🦐
 385

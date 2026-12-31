@@ -107,6 +107,17 @@ describe("webhook", () => {
     expect((await storedRows())[0]).toMatchObject({ game: "size-it-up", puzzle: "2026-09-24" });
   });
 
+  it("en Palitle el mismo número de otra vuelta se guarda como otro día", async () => {
+    const text = FIXTURES.find((f) => f.id === "palitle")!.text;
+    const at = (month: number, day: number) => Date.UTC(2027, month, day, 15) / 1000;
+    await post({ update_id: 1, message: message({ text, date: at(0, 1) }) });
+    await post({ update_id: 2, message: message({ message_id: 2, text, date: at(0, 30) }) });
+    expect(await storedRows()).toMatchObject([
+      { game: "palitle", puzzle: "2027-01-01", day: "2027-01-01" },
+      { game: "palitle", puzzle: "2027-01-30", day: "2027-01-30" },
+    ]);
+  });
+
   it("en Pedantle lo mandado desde las 16 cuenta para el día siguiente", async () => {
     const pedantle = (n: number) => `I found #pedantle #${n} in 54 guesses!`;
     const rafa = { id: 2, is_bot: false, first_name: "Rafa" };

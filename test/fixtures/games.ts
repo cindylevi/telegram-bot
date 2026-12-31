@@ -453,4 +453,31 @@ https://GuessThe.Game/p/1574`,
 https://GuessThe.Game/p/1574`,
     expected: { puzzle: "1574", score: null, display: "X/6", pattern: "🟥🟥🟨🟥🟥🟥" },
   },
+  {
+    id: "palitle",
+    text: `🍬 Palitle 1/29
+⭐ 55/100
+🎯 2 intentos · 💡 3 pistas
+🟥💡💡🟩
+https://palitle.pages.dev`,
+    expected: { puzzle: null, score: 55, display: "55/100", pattern: "🟥💡💡🟩" },
+  },
+  {
+    id: "palitle",
+    text: `🍬 Palitle 12/29
+⭐️ 100/100
+🎯 1 intento · 💡 1 pista
+🟩
+https://palitle.pages.dev/`,
+    expected: { puzzle: null, score: 100, display: "100/100", pattern: "🟩" },
+  },
+  {
+    id: "palitle",
+    text: `🍬 Palitle 3/30
+⭐ -5/100
+🎯 14 intentos · 💡 3 pistas
+💡💡🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟩
+https://palitle.pages.dev`,
+    expected: { puzzle: null, score: -5, display: "-5/100", pattern: "💡💡🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟩" },
+  },
 ];

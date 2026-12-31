@@ -16,6 +16,7 @@ import { maptap } from "./maptap";
 import { metazooa } from "./metazooa";
 import { minuteCryptic } from "./minuteCryptic";
 import { originle } from "./originle";
+import { palitle } from "./palitle";
 import { pedantango } from "./pedantango";
 import { pedantle } from "./pedantle";
 import { perceptle } from "./perceptle";
@@ -30,7 +31,7 @@ export const GAMES: Game[] = [
   fourByThree, magnitudleDaily, sizeItUp, krillion, foxiMax, trivia,
   poople, metazooa, boludle, pedantle, catfishing, minuteCryptic, maptap, chainle,
   cluesBySam, originle, pedantango, smush, fermi, perceptle,
-  conexiones, dailySet, huedle, farflung, guessTheGame,
+  conexiones, dailySet, huedle, farflung, guessTheGame, palitle,
 ];
 
 export interface Match {
